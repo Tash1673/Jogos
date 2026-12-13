@@ -25,6 +25,7 @@ article.pick{border:2px solid var(--accent)}
 .tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{border:1px solid var(--line);border-radius:99px;padding:1px 9px;font-size:.8rem}
 .act{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.act select{flex:1;min-width:0}.act button,.act select{padding:5px 8px;font-size:.85rem}
 .danger{color:var(--bad)}
+.tags span.jogando,.act select.jogando{background:var(--ok);border-color:var(--ok);color:var(--on);font-weight:600}
 form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:14px;margin-bottom:16px}
 form label{display:flex;flex-direction:column;gap:3px;font-size:.85rem;color:var(--muted);min-width:0}
 form .full{grid-column:1/-1}
@@ -81,13 +82,13 @@ function render(){
   const c=el("article",null,g.id===picked?"pick":"");c.dataset.id=g.id;c.append(el("h2",g.nome));
   const t=el("div",null,"tags");[g.versao,g.preco,g.jogadores&&g.jogadores+" jogadores",g.genero,g.nota&&"Nota "+g.nota+"/5"].filter(Boolean).forEach(x=>t.append(el("span",x)));c.append(t);
   if(g.obs)c.append(el("p",g.obs));
-  const a=el("div",null,"act"),s=el("select");s.setAttribute("aria-label","Status de "+g.nome);
+  const a=el("div",null,"act"),s=el("select",null,g.status==="Jogando"?"jogando":"");s.setAttribute("aria-label","Status de "+g.nome);
   ["Quero testar","Jogando","Descartado"].forEach(x=>s.append(el("option",x)));s.value=g.status;
   s.onchange=()=>save(g.id,{...clean(g),status:s.value});
   const e=el("button","Editar");e.onclick=()=>open(g);
   const d=el("button",confirming===g.id?"Confirmar exclusão":"Excluir","danger");
   d.onclick=()=>{if(confirming===g.id){confirming=null;remove(g.id)}else{confirming=g.id;render()}};
-  a.append(s,e,d);if(EDIT)c.append(a);else t.prepend(el("span",g.status));$("grid").append(c);
+  a.append(s,e,d);if(EDIT)c.append(a);else t.prepend(el("span",g.status,g.status==="Jogando"?"jogando":""));$("grid").append(c);
  }
 }
 $("add").onclick=()=>open(null);
