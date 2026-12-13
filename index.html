@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jogos com os amigos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* prateleira de jogos: barra de ações, depois cartões em grade */
+:root{--bg:#eef0f6;--card:#fff;--fg:#1b1d2a;--muted:#5d6278;--line:#d5d9e6;--accent:#4a3fd1;--on:#fff;--ok:#19734a;--warn:#8a5a00;--bad:#b3263a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12131c;--card:#1c1e2b;--fg:#eceef7;--muted:#a0a5bd;--line:#31344a;--accent:#9d94ff;--on:#12131c;--ok:#5fd39b;--warn:#f0bd5c;--bad:#ff8495;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12131c;--card:#1c1e2b;--fg:#eceef7;--muted:#a0a5bd;--line:#31344a;--accent:#9d94ff;--on:#12131c;--ok:#5fd39b;--warn:#f0bd5c;--bad:#ff8495;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding-block:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;margin:0;text-wrap:balance}h1{font-size:2rem}h2{font-size:1.1rem}
+p{margin:4px 0;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+input,select,textarea,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+button{cursor:pointer;font-weight:600}button.main{background:var(--accent);border-color:var(--accent);color:var(--on)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#q{flex:1;min-width:160px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0;overflow-wrap:anywhere}
+article.pick{border:2px solid var(--accent)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{border:1px solid var(--line);border-radius:99px;padding:1px 9px;font-size:.8rem}
+.act{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.act select{flex:1;min-width:0}.act button,.act select{padding:5px 8px;font-size:.85rem}
+.danger{color:var(--bad)}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:14px;margin-bottom:16px}
+form label{display:flex;flex-direction:column;gap:3px;font-size:.85rem;color:var(--muted);min-width:0}
+form .full{grid-column:1/-1}
+#msg{min-height:1.5em}
+body{margin:0}[hidden]{display:none!important}*{box-sizing:border-box}
+</style>
+</head>
+<body>
+<main>
+<h1>Jogos com os amigos</h1>
+<p id="count"></p>
+<div class="bar">
+<input id="q" type="search" placeholder="Buscar por nome ou gênero" aria-label="Buscar">
+<select id="fs" aria-label="Status"><option value="">Todos os status</option><option>Quero testar</option><option>Jogando</option><option>Descartado</option></select>
+<select id="fv" aria-label="Versão"><option value="">Todas as versões</option><option>Completo</option><option>Demo</option><option>Playtest</option></select>
+<button id="roll">Sortear jogo</button>
+<button id="add" class="main">Adicionar jogo</button>
+<button id="baixar">Baixar index.html</button>
+</div>
+<p id="msg" role="status"></p>
+<form id="form" hidden>
+<h2 class="full" id="ft">Novo jogo</h2>
+<label>Nome<input id="nome" required maxlength="80"></label>
+<label>Versão<select id="versao"><option>Completo</option><option>Demo</option><option>Playtest</option></select></label>
+<label>Preço<select id="preco"><option>Grátis</option><option>Pago</option></select></label>
+<label>Jogadores<input id="jogadores" maxlength="40" placeholder="1 a 4"></label>
+<label>Gênero<input id="genero" maxlength="60"></label>
+<label>Status<select id="status"><option>Quero testar</option><option>Jogando</option><option>Descartado</option></select></label>
+<label>Nota do grupo<select id="nota"><option value="">Sem nota</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<label class="full">Observações<textarea id="obs" rows="2" maxlength="300"></textarea></label>
+<div class="full act"><button class="main" type="submit">Salvar</button><button type="button" id="cancel">Cancelar</button></div>
+</form>
+<div id="grid"></div>
+</main>
+<script type="application/json" id="dados">[{"id": "dbd", "genero": "Terror assimétrico", "jogadores": "2 a 5", "nome": "Dead by Daylight", "nota": "", "obs": "Partida privada: 1 assassino e até 4 sobreviventes.", "preco": "Pago", "status": "Quero testar", "versao": "Completo"}, {"id": "dst", "genero": "Sobrevivência", "jogadores": "1 a 6", "nome": "Don't Starve Together", "nota": "", "obs": "", "preco": "Pago", "status": "Quero testar", "versao": "Completo"}, {"id": "how-to-fish", "genero": "Pesca e tiro, caótico", "jogadores": "1 a 4", "nome": "How to Fish", "nota": "", "obs": "Só on-line. Há relato de atualização que aumentou para 8: confirmar.", "preco": "Pago", "status": "Quero testar", "versao": "Completo"}, {"id": "isaac", "genero": "Roguelike", "jogadores": "1 a 4", "nome": "The Binding of Isaac", "nota": "", "obs": "On-line exige a DLC Repentance+.", "preco": "Pago", "status": "Quero testar", "versao": "Completo"}, {"id": "kaput", "genero": "Terror cômico cooperativo", "jogadores": "1 a 6", "nome": "Kaput", "nota": "", "obs": "Estúdio brasileiro. Lançamento previsto para 01/03/2027.", "preco": "Grátis", "status": "Quero testar", "versao": "Playtest"}, {"id": "minecraft", "genero": "Sandbox / sobrevivência", "jogadores": "Vários", "nome": "Minecraft", "nota": "", "obs": "", "preco": "Pago", "status": "Quero testar", "versao": "Completo"}, {"id": "muck", "genero": "Sobrevivência", "jogadores": "Vários", "nome": "Muck", "nota": "", "obs": "", "preco": "Grátis", "status": "Quero testar", "versao": "Completo"}, {"id": "one-armed", "genero": "Assalto cooperativo", "jogadores": "1 a 4", "nome": "One-armed robber", "nota": "", "obs": "Tem compras dentro do jogo.", "preco": "Grátis", "status": "Quero testar", "versao": "Completo"}, {"id": "one-tank-trip", "genero": "Aventura de tanque com física", "jogadores": "1 a 4", "nome": "One Tank Trip", "nota": "", "obs": "Cada um tem uma função: dirigir, ler o mapa e orientar de fora. Jogo completo previsto para 06/01/2027.", "preco": "Grátis", "status": "Quero testar", "versao": "Demo"}, {"id": "outbreak", "genero": "Survival horror", "jogadores": "1 a 4", "nome": "Outbreak: Epidemic", "nota": "", "obs": "Avaliações mistas na Steam.", "preco": "Pago", "status": "Quero testar", "versao": "Completo"}, {"id": "overcooked-1", "genero": "Party / cozinha", "jogadores": "1 a 4", "nome": "Overcooked", "nota": "", "obs": "Só co-op local. A distância, usar o Remote Play Together da Steam.", "preco": "Pago", "status": "Quero testar", "versao": "Completo"}, {"id": "overcooked-2", "genero": "Party / cozinha", "jogadores": "1 a 4", "nome": "Overcooked 2", "nota": "", "obs": "Tem on-line.", "preco": "Pago", "status": "Quero testar", "versao": "Completo"}, {"id": "stick-fight", "genero": "Luta / party", "jogadores": "2 a 4", "nome": "Stick Fight: The Game", "nota": "", "obs": "", "preco": "Pago", "status": "Quero testar", "versao": "Completo"}, {"id": "terraria", "genero": "Aventura / sandbox", "jogadores": "1 a 8", "nome": "Terraria", "nota": "", "obs": "", "preco": "Pago", "status": "Quero testar", "versao": "Completo"}, {"id": "thalassomania", "genero": "Terror em barco de pesca", "jogadores": "1 a 4", "nome": "Thalassomania", "nota": "", "obs": "Microfone recomendado.", "preco": "Grátis", "status": "Quero testar", "versao": "Demo"}, {"id": "uch", "genero": "Party / plataforma", "jogadores": "2 a 4", "nome": "Ultimate Chicken Horse", "nota": "", "obs": "", "preco": "Pago", "status": "Quero testar", "versao": "Completo"}, {"id": "unturned", "genero": "Sobrevivência zumbi", "jogadores": "Vários (servidor)", "nome": "Unturned", "nota": "", "obs": "", "preco": "Grátis", "status": "Quero testar", "versao": "Completo"}]</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),F=["nome","versao","preco","jogadores","genero","status","nota","obs"],KEY="jogos-v1";
+const PUB=$("dados").textContent,EDIT=location.hash==="#editar";
+let games=JSON.parse(PUB),editing=null,picked=null,confirming=null;
+const say=t=>$("msg").textContent=t;
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function local(){try{localStorage.setItem(KEY,JSON.stringify({base:PUB,games}))}catch(e){}}
+function save(id,data){const i=games.findIndex(g=>g.id===id),g={id,...data};i<0?games.push(g):games[i]=g;local();render()}
+function remove(id){games=games.filter(g=>g.id!==id);local();render()}
+const clean=g=>Object.fromEntries(F.map(k=>[k,String(g[k]??"")]));
+function open(g){editing=g?g.id:null;$("ft").textContent=g?"Editar jogo":"Novo jogo";$("form").reset();if(g)F.forEach(k=>$(k).value=g[k]??"");$("form").hidden=false;$("form").scrollIntoView({block:"nearest"});$("nome").focus()}
+function visible(){const q=$("q").value.trim().toLowerCase(),s=$("fs").value,v=$("fv").value;
+ return games.filter(g=>(!s||g.status===s)&&(!v||g.versao===v)&&(!q||(g.nome+" "+g.genero).toLowerCase().includes(q))).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),"pt-BR"))}
+function render(){
+ const list=visible();$("grid").replaceChildren();
+ $("count").textContent=games.length?`${list.length} de ${games.length} jogos`:"A lista está vazia. Use “Adicionar jogo” para começar.";
+ for(const g of list){
+  const c=el("article",null,g.id===picked?"pick":"");c.dataset.id=g.id;c.append(el("h2",g.nome));
+  const t=el("div",null,"tags");[g.versao,g.preco,g.jogadores&&g.jogadores+" jogadores",g.genero,g.nota&&"Nota "+g.nota+"/5"].filter(Boolean).forEach(x=>t.append(el("span",x)));c.append(t);
+  if(g.obs)c.append(el("p",g.obs));
+  const a=el("div",null,"act"),s=el("select");s.setAttribute("aria-label","Status de "+g.nome);
+  ["Quero testar","Jogando","Descartado"].forEach(x=>s.append(el("option",x)));s.value=g.status;
+  s.onchange=()=>save(g.id,{...clean(g),status:s.value});
+  const e=el("button","Editar");e.onclick=()=>open(g);
+  const d=el("button",confirming===g.id?"Confirmar exclusão":"Excluir","danger");
+  d.onclick=()=>{if(confirming===g.id){confirming=null;remove(g.id)}else{confirming=g.id;render()}};
+  a.append(s,e,d);if(EDIT)c.append(a);else t.prepend(el("span",g.status));$("grid").append(c);
+ }
+}
+$("add").onclick=()=>open(null);
+$("cancel").onclick=()=>$("form").hidden=true;
+$("form").onsubmit=ev=>{ev.preventDefault();const data=Object.fromEntries(F.map(k=>[k,$(k).value.trim()]));if(!data.nome)return;
+ const id=editing||"g"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ save(id,data);$("form").hidden=true;say("Salvo como rascunho. Baixe o index.html e envie ao GitHub.")};
+["q","fs","fv"].forEach(i=>$(i).oninput=render);
+$("roll").onclick=()=>{const pool=visible().filter(g=>g.status!=="Descartado");if(!pool.length){say("Nenhum jogo para sortear com esse filtro.");return}
+ const g=pool[Math.floor(Math.random()*pool.length)];picked=g.id;render();say("Sorteado: "+g.nome);document.querySelector(".pick")?.scrollIntoView({block:"nearest"})};
+function exportar(){
+ const doc=document.documentElement.cloneNode(true);
+ doc.querySelector("#dados").textContent=JSON.stringify(games).replace(/</g,"\\u003c");
+ doc.querySelector("#grid").replaceChildren();doc.querySelector("#msg").textContent="";doc.querySelector("#form").setAttribute("hidden","");
+ const l=document.createElement("a");l.href=URL.createObjectURL(new Blob(["<!doctype html>\n"+doc.outerHTML],{type:"text/html"}));l.download="index.html";l.click();URL.revokeObjectURL(l.href);
+}
+if(EDIT){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.base===PUB)games=d.games}catch(e){}$("baixar").onclick=exportar}
+else{$("add").hidden=true;$("baixar").hidden=true}
+addEventListener("hashchange",()=>location.reload());
+render();
+})();
+</script>
+</body>
+</html>
